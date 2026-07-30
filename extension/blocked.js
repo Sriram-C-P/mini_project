@@ -16,6 +16,13 @@ document.getElementById("btnBack").addEventListener("click", () => {
 });
 
 document.getElementById("btnProceed").addEventListener("click", () => {
-    const safe = params.get("original") || url;
-    window.location.href = safe;
+    const originalUrl = params.get("original") || url;
+    try {
+        const domain = new URL(originalUrl).hostname;
+        chrome.runtime.sendMessage({ action: "WHITELIST_DOMAIN", domain }, () => {
+            window.location.href = originalUrl;
+        });
+    } catch (_) {
+        window.location.href = originalUrl;
+    }
 });
